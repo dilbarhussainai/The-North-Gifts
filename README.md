@@ -41,3 +41,4 @@ Set `DATABASE_URL` to a Postgres connection string to test database saving local
 
 Node.js serverless functions (`api/`), static storefront (`public/`),
 Postgres via `pg`, product seed data in `lib/products.json`.
+
