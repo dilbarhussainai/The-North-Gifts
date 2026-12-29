@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The North Gifts — Gilgit-Baltistan Products, Delivered Worldwide</title>
+<meta name="description" content="Hunza apricots, mountain honey, walnuts, shawls, pakol and GB gemstones. Not only Pakistan — delivered all over the world.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:#faf6ef;color:#1d2a22}
+header{position:sticky;top:0;background:#123524;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;z-index:5}
+header b{letter-spacing:2px}header a{color:#f2c94c;text-decoration:none;margin-left:14px;font-weight:600}
+.hero{position:relative;color:#fff;text-align:center;padding:64px 16px;background:#123524}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.45}
+.hero div{position:relative}.hero h1{margin:0;font-size:42px;letter-spacing:3px}.hero p{font-size:18px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;padding:14px 16px}.bar input,.bar select{padding:10px;border:1px solid #ccc;border-radius:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;padding:0 16px 90px}
+.card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px #0002}
+.card img{width:100%;height:200px;object-fit:cover}.card div{padding:12px}
+.price{color:#14663c;font-weight:800;font-size:19px}.urdu{color:#777}
+button{background:#14663c;color:#fff;border:0;padding:11px 16px;border-radius:9px;cursor:pointer;font-weight:700}
+#cartBtn{position:fixed;right:16px;bottom:16px;border-radius:30px;box-shadow:0 4px 16px #0005}
+dialog{border:0;border-radius:16px;max-width:560px;width:94vw;max-height:90vh;overflow:auto}
+dialog input,dialog select,dialog textarea{width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:8px}
+footer{background:#123524;color:#dfeee4;padding:28px 16px;line-height:1.6}
+</style></head><body>
+<header><b>THE NORTH GIFTS</b><nav><a href="#shop">Shop</a><a href="/admin.html">Admin</a>
+<a href="https://wa.me/923129649509" target="_blank">WhatsApp</a></nav></header>
+<section class="hero"><img id="heroImg" alt="Karakoram mountains"><div>
+<h1>THE NORTH GIFTS</h1><p>Gilgit-Baltistan treasures — delivered worldwide, not only Pakistan.</p>
+<p>Dry fruits · Mountain honey · Handicrafts · Gemstones</p></div></section>
+<div class="bar" id="shop">
+<input id="q" placeholder="Search products…" oninput="render()">
+<select id="cat" onchange="render()"><option value="">All categories</option>
+<option value="dry">Dry Fruits</option><option value="honey">Honey &amp; Natural</option>
+<option value="craft">Handicrafts</option><option value="gems">Gemstones</option></select>
+<select id="sort" onchange="render()"><option value="">Sort: Featured</option>
+<option value="low">Price low → high</option><option value="high">Price high → low</option></select></div>
+<main class="grid" id="grid">Loading products…</main>
+<button id="cartBtn" onclick="openCart()">Cart (<span id="count">0</span>)</button>
+<dialog id="dlg"><div id="dlgBody"></div></dialog>
+<footer><b>The North Gifts</b><br>Delivery: Pakistan Rs 250, free on orders Rs 5,000+. Worldwide shipping confirmed on WhatsApp.<br>
+Payment: Cash on Delivery, Easypaisa, JazzCash (Pakistan). International orders confirmed on WhatsApp.<br>
+WhatsApp: +92 312 9649509</footer>
+<script src="/photos.js"></script>
+<script>
+let products=[],cart=JSON.parse(localStorage.getItem('tng_cart')||'{}');
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('heroImg').src=(window.PHOTOS||{})['__hero']||'/hero.jpg';
+fetch('/api/products').then(r=>r.json()).then(d=>{products=d.products||[];render()})
+ .catch(()=>{$('grid').textContent='Products load nahi hue. Internet check kar ke refresh karo.'});
+function render(){let list=products.filter(p=>(!$('cat').value||p.cat===$('cat').value)&&
+ (p.name+' '+p.desc).toLowerCase().includes($('q').value.toLowerCase()));
+ if($('sort').value==='low')list.sort((a,b)=>a.price-b.price);
+ if($('sort').value==='high')list.sort((a,b)=>b.price-a.price);
+ $('grid').innerHTML=list.map(p=>`<article class="card">
+ <img src="${(window.PHOTOS||{})[p.img]||'/photos/'+p.img+'.jpg'}" alt="${esc(p.name)}"><div>
+ <h3>${esc(p.name)}</h3><div class="urdu">${esc(p.urdu||'')}</div>
+ <p>${esc(p.desc||'')}</p><p><small>${esc(p.origin||'')} · ${esc(p.shelf||'')}</small></p>
+ <p class="price">Rs ${(+p.price).toLocaleString()} <small>${esc(p.unit||'')}</small></p>
+ <button onclick="add('${p.id}')">Add to Cart</button></div></article>`).join('')||'No products found.';
+ updateCount();}
+function add(id){cart[id]=(cart[id]||0)+1;save()}
+function save(){localStorage.setItem('tng_cart',JSON.stringify(cart));updateCount()}
+function updateCount(){$('count').textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
+function cartItems(){return Object.entries(cart).map(([id,qty])=>({id,qty,p:products.find(x=>x.id===id)})).filter(x=>x.p)}
+function openCart(){const items=cartItems(),sub=items.reduce((s,i)=>s+i.p.price*i.qty,0);
+ $('dlgBody').innerHTML=`<h2>Your Cart</h2>`+(items.length?items.map(i=>
+ `<p>${esc(i.p.name)} × ${i.qty} — Rs ${(i.p.price*i.qty).toLocaleString()}
+  <button onclick="cart['${i.id}']--;if(cart['${i.id}']<=0)delete cart['${i.id}'];save();openCart()">−</button>
+  <button onclick="add('${i.id}');openCart()">+</button></p>`).join('')+
+ `<p><b>Subtotal: Rs ${sub.toLocaleString()}</b><br><small>Pakistan delivery Rs 250 (free Rs 5,000+). Worldwide shipping confirmed on WhatsApp.</small></p>
+ <h3>Checkout</h3>
+ <input id="cname" placeholder="Full name *"><input id="cphone" placeholder="Phone / WhatsApp *">
+ <input id="ccountry" placeholder="Country" value="Pakistan"><input id="ccity" placeholder="City">
+ <textarea id="caddr" placeholder="Full address"></textarea>
+ <select id="cpay"><option>COD</option><option>Easypaisa</option><option>JazzCash</option>
+ <option>Outside Pakistan — confirm on WhatsApp</option></select>
+ <button onclick="checkout()">Place Order</button>`:'<p>Cart khaali hai.</p>')+
+ `<p><button onclick="dlg.close()">Close</button></p>`;$('dlg').showModal()}
+async function checkout(){const items=cartItems().map(i=>({id:i.id,qty:i.qty}));
+ const customer={name:$('cname').value,phone:$('cphone').value,country:$('ccountry').value,
+ city:$('ccity').value,address:$('caddr').value};
+ const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},
+ body:JSON.stringify({items,customer,payment:$('cpay').value})});
+ const d=await r.json();if(!r.ok)return alert(d.error||'Order failed');
+ const lines=cartItems().map(i=>`${i.p.name} x${i.qty}`).join('\n');
+ const msg=encodeURIComponent(`Assalam o Alaikum! New order${d.orderId?' #'+d.orderId:''} from The North Gifts website:\n${lines}\nTotal: Rs ${d.total.toLocaleString()}\nName: ${customer.name}\nPhone: ${customer.phone}\nCountry: ${customer.country}`);
+ cart={};save();
+ $('dlgBody').innerHTML=`<h2>Order mil gaya!</h2><p>Order ${d.orderId?'#'+d.orderId:''} — Total Rs ${d.total.toLocaleString()}</p>
+ <p>${d.savedToDatabase?'Order database mein save ho gaya hai.':'WhatsApp par confirm kar dein.'}</p>
+ <a href="https://wa.me/923129649509?text=${msg}" target="_blank"><button>Confirm on WhatsApp</button></a>
+ <p><button onclick="dlg.close()">Close</button></p>`}
+</script></body></html>

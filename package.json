@@ -1,0 +1,16 @@
+{
+  "name": "the-north-gifts",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The North Gifts - Gilgit-Baltistan products store with database and admin panel",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
