@@ -1,7 +1,8 @@
 // Local development server (Vercel uses the api/ functions + public/ automatically)
 const http = require("http"), fs = require("fs"), path = require("path");
 const routes = { "/api/products": require("./api/products"),
-  "/api/orders": require("./api/orders"), "/api/health": require("./api/health") };
+  "/api/orders": require("./api/orders"), "/api/health": require("./api/health"),
+  "/api/login": require("./api/login") };
 const types = {".html":"text/html",".js":"text/javascript",".css":"text/css",".jpg":"image/jpeg",".json":"application/json"};
 http.createServer(async (req,res) => {
   const url = req.url.split("?")[0];
