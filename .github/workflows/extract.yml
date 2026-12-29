@@ -1,0 +1,40 @@
+name: Extract zip
+on:
+  push:
+    paths:
+      - '.github/workflows/extract.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract and replace
+        run: |
+          set -e
+          mkdir -p /tmp/extract
+          unzip -o the-north-gifts-vercel.zip -d /tmp/extract
+          rm -rf /tmp/extract/__MACOSX
+          shopt -s dotglob nullglob
+          entries=(/tmp/extract/*)
+          if [ ${#entries[@]} -eq 1 ] && [ -d "${entries[0]}" ]; then
+            mkdir -p /tmp/flat
+            cp -a "${entries[0]}/." /tmp/flat/
+            rm -rf /tmp/extract
+            mv /tmp/flat /tmp/extract
+          fi
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a /tmp/extract/. .
+          rm -rf __MACOSX .DS_Store the-north-gifts-vercel.zip
+          rm -f .github/workflows/extract.yml
+          rmdir .github/workflows 2>/dev/null || true
+          rmdir .github 2>/dev/null || true
+          ls -la
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Update store: header Admin button" || echo "No changes"
+          git push
