@@ -1,44 +1,67 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The North Gifts — Admin Panel</title>
-<style>body{font-family:system-ui,sans-serif;margin:0;background:#f4f1ea;color:#1d2a22}
-header{background:#123524;color:#fff;padding:14px 16px}main{padding:16px;max-width:1000px;margin:auto}
-input,select,textarea{padding:10px;margin:4px;border:1px solid #bbb;border-radius:8px}
-button{background:#14663c;color:#fff;border:0;padding:10px 15px;border-radius:8px;cursor:pointer;font-weight:700}
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,sans-serif;margin:0;background:#f4f1ea;color:#1d2a22}
+header{background:#123524;color:#fff;padding:14px 16px}
+main{padding:16px;max-width:1000px;margin:auto}
+input,select,textarea{padding:12px;margin:4px 0;border:1px solid #bbb;border-radius:8px;width:100%;font-size:16px}
+button{background:#14663c;color:#fff;border:0;padding:12px 16px;border-radius:8px;cursor:pointer;font-weight:700;min-height:44px;font-size:16px}
+button:disabled{opacity:.55;cursor:wait}
 .card{background:#fff;border-radius:12px;padding:14px;margin:12px 0;box-shadow:0 2px 8px #0001}
-table{width:100%;border-collapse:collapse}td,th{padding:7px;border-bottom:1px solid #eee;text-align:left}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;min-width:520px}
+td,th{padding:7px;border-bottom:1px solid #eee;text-align:left;vertical-align:middle}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:640px){.formgrid{grid-template-columns:1fr}main{padding:10px}}
+#saveBtn{width:100%;padding:16px;font-size:18px;background:#14663c}
+#cancelEditBtn{width:100%;margin-top:8px;background:#666;display:none}
+#formMsg{font-weight:700;padding:10px;border-radius:8px;display:none}
+#formMsg.ok{display:block;background:#e2f4e7;color:#0d5a2e}
+#formMsg.err{display:block;background:#fde7e2;color:#8a2b20}
+#formMsg.info{display:block;background:#fff3cd;color:#6b5300}
+.editing{outline:3px solid #14663c}
+.rowbtns{display:flex;gap:6px}
 </style></head><body><header><b>THE NORTH GIFTS — ADMIN PANEL</b></header><main>
 <div class="card" id="loginCard"><h2>Admin Login</h2>
 <input id="u" placeholder="Username" autocomplete="username"><input id="pw" type="password" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
-<button onclick="login()">Login</button><p id="msg"></p>
-<label><input id="remember" type="checkbox" checked> Is phone/browser par login yaad rakho (30 din)</label>
+<button onclick="login()" style="width:100%">Login</button><p id="msg"></p>
+<label><input id="remember" type="checkbox" checked style="width:auto"> Is phone/browser par login yaad rakho (30 din)</label>
 <p><small>Aik dafa login karne ke baad isi phone par dobara username/password nahi mangega.
 Logout dabane se saved login khatam ho jayega. Password browser mein save nahi hota.</small></p></div>
 <div id="panel" style="display:none">
 <div class="card"><h2>Dashboard</h2><p id="stats"></p>
-<button onclick="loadAll()">Refresh</button> <a href="/"><button>Open Store</button></a>
+<button onclick="loadAll()">Refresh</button> <a href="/"><button type="button">Open Store</button></a>
 <button onclick="logout()" style="background:#8a2b20">Logout</button></div>
 <div class="card"><h2>Orders</h2><div id="orders"></div></div>
-<div class="card"><h2>Products</h2><div id="products"></div>
-<h3>Add / Edit Product</h3>
+<div class="card" id="productCard"><h2>Products</h2><div id="products"></div>
+<h3 id="formTitle">Add Product</h3>
+<p id="formMsg"></p>
+<div class="formgrid">
 <input id="pid" placeholder="id (e.g. honey)"><input id="pname" placeholder="Name">
-<input id="pprice" type="number" placeholder="Price Rs"><input id="pstock" type="number" placeholder="Stock">
+<input id="pprice" type="number" inputmode="numeric" placeholder="Price Rs"><input id="pstock" type="number" inputmode="numeric" placeholder="Stock">
 <select id="pcat"><option value="dry">Dry Fruits</option><option value="honey">Honey &amp; Natural</option>
 <option value="craft">Handicrafts</option><option value="gems">Gemstones</option></select>
-<input id="punit" placeholder="Unit (per 500g pack)"><br>
-<textarea id="pdesc" placeholder="Description" style="width:96%"></textarea><br>
-<label><b>Product picture:</b> <input id="pfile" type="file" accept="image/*" onchange="pickPicture(this)"></label><br>
-<input id="pimgurl" placeholder="...or paste picture URL (https://...)" style="width:96%"><br>
-<img id="ppreview" alt="" style="display:none;max-width:220px;max-height:220px;border-radius:10px;margin:8px 0"><br>
-<button onclick="saveProduct()">Save Product</button>
+<input id="punit" placeholder="Unit (per 500g pack)">
+</div>
+<textarea id="pdesc" placeholder="Description" rows="3"></textarea>
+<label><b>Product picture:</b> <input id="pfile" type="file" accept="image/*" onchange="pickPicture(this)"></label>
+<input id="pimgurl" placeholder="...or paste picture URL (https://...)">
+<img id="ppreview" alt="" style="display:none;max-width:220px;max-height:220px;border-radius:10px;margin:8px 0">
+<button id="saveBtn" type="button" onclick="saveProduct()">Save Product</button>
+<button id="cancelEditBtn" type="button" onclick="resetForm()">Cancel Edit</button>
 <p><small>Jitne chaho utne products add kar sakte ho, har product ki picture ke saath.
 Picture phone/computer se upload karo ya URL paste karo. Bari picture khud choti
 (compress) ho jayegi taake website tez rahe.</small></p></div></div></main>
 <script>
-let auth={},pictureData='';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let auth={},pictureData='',editingId=null;
+function formMsg(text,kind){const m=$('formMsg');m.textContent=text;m.className=kind||'info'}
 function showPreview(src){const im=$('ppreview');if(src){im.src=src;im.style.display='block'}else{im.removeAttribute('src');im.style.display='none'}}
 function pickPicture(input){const f=input.files&&input.files[0];if(!f)return;
- if(!/^image\//.test(f.type)){alert('Sirf picture file select karo');return}
+ if(!/^image\//.test(f.type)){formMsg('Sirf picture file select karo.','err');return}
  const img=new Image(),url=URL.createObjectURL(f);
  img.onload=()=>{URL.revokeObjectURL(url);
   const max=900,scale=Math.min(1,max/Math.max(img.width,img.height));
@@ -47,9 +70,10 @@ function pickPicture(input){const f=input.files&&input.files[0];if(!f)return;
   c.getContext('2d').drawImage(img,0,0,c.width,c.height);
   pictureData=c.toDataURL('image/jpeg',0.82);
   if(pictureData.length>1500000){pictureData=c.toDataURL('image/jpeg',0.6)}
-  $('pimgurl').value='';showPreview(pictureData)};
- img.onerror=()=>alert('Picture parh nahi sakay, doosri try karo');
- img.src=url}const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  $('pimgurl').value='';showPreview(pictureData);
+  formMsg('Picture select ho gayi. Ab Save Product dabao.','info')};
+ img.onerror=()=>formMsg('Picture parh nahi sakay, doosri try karo.','err');
+ img.src=url}
 const H=()=>auth.token?{'Content-Type':'application/json','x-admin-token':auth.token}
  :{'Content-Type':'application/json','x-admin-user':auth.u,'x-admin-password':auth.pw};
 const TOKEN_KEY='tng_admin_token';
@@ -81,37 +105,85 @@ async function autoLogin(){const token=savedToken();if(!token)return;
  }catch(e){showLogin('Internet/server masla hai. Dobara try karo.')}}
 autoLogin();
 async function loadAll(){
+ try{
  const [or,p]=await Promise.all([fetch('/api/orders',{headers:H()}),
   fetch('/api/products').then(r=>r.json())]);
  if(!or.ok){clearSavedLogin();showLogin('Login khatam ho gaya hai. Dobara login karo.');return}
  const o=await or.json();
  const orders=o.orders||[],products=p.products||[];
  $('stats').textContent=`Orders: ${orders.length} · Revenue: Rs ${orders.reduce((s,x)=>s+(+x.total||0),0).toLocaleString()} · Products: ${products.length} · Database: ${o.database?'connected':'NOT connected — Neon add karo'}`;
- $('orders').innerHTML=orders.length?`<table><tr><th>#</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th></tr>`+
+ $('orders').innerHTML=orders.length?'<div class="tablewrap"><table><tr><th>#</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th></tr>'+
   orders.map(x=>`<tr><td>${x.id}</td><td>${esc(x.customer?.name)}<br><small>${esc(x.customer?.phone)} · ${esc(x.customer?.country||'')}</small></td>
   <td>${(x.items||[]).map(i=>esc(i.name)+' ×'+i.qty).join('<br>')}</td><td>Rs ${(+x.total).toLocaleString()}</td>
-  <td>${esc(x.payment)}</td><td><select onchange="setStatus(${x.id},this.value)">
+  <td>${esc(x.payment)}</td><td><select onchange="setStatus(${x.id},this.value)" style="width:auto">
   ${['new','confirmed','shipped','delivered','cancelled'].map(s=>`<option ${s===x.status?'selected':''}>${s}</option>`).join('')}
-  </select></td></tr>`).join('')+'</table>':'Abhi koi order nahi.';
- $('products').innerHTML=`<table><tr><th>Product</th><th>Price</th><th>Stock</th><th></th></tr>`+
+  </select></td></tr>`).join('')+'</table></div>':'Abhi koi order nahi.';
+ $('products').innerHTML='<div class="tablewrap"><table><tr><th>Product</th><th>Price</th><th>Stock</th><th>Action</th></tr>'+
   products.map(x=>`<tr><td><img src="${esc(/^(https?:|\/|data:)/.test(x.img||'')?x.img:'/photos/'+(x.img||x.id)+'.jpg')}" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:8px;vertical-align:middle"> ${esc(x.name)}</td><td>Rs ${(+x.price).toLocaleString()}</td><td>${x.stock??''}</td>
-  <td><button onclick="editP('${x.id}')">Edit</button> <button onclick="delP('${x.id}')">Delete</button></td></tr>`).join('')+'</table>';
- window._products=products}
+  <td><div class="rowbtns"><button type="button" data-edit="${esc(x.id)}">Edit</button><button type="button" data-del="${esc(x.id)}" style="background:#8a2b20">Delete</button></div></td></tr>`).join('')+'</table></div>';
+ document.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>editP(b.dataset.edit)));
+ document.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>delP(b.dataset.del)));
+ window._products=products;
+ }catch(e){formMsg('Products load nahi hue. Internet check kar ke Refresh dabao.','err')}}
 async function setStatus(id,status){await fetch('/api/orders',{method:'PATCH',headers:H(),body:JSON.stringify({id,status})});loadAll()}
-function editP(id){const p=window._products.find(x=>x.id===id);if(!p)return;
+function editP(id){const p=(window._products||[]).find(x=>x.id===id);
+ if(!p){formMsg('Product nahi mila. Refresh dabao.','err');return}
+ editingId=p.id;
  $('pid').value=p.id;$('pname').value=p.name;$('pprice').value=p.price;$('pstock').value=p.stock||0;
- $('pcat').value=p.cat;$('punit').value=p.unit||'';$('pdesc').value=p.desc||'';
+ $('pcat').value=['dry','honey','craft','gems'].includes(p.cat)?p.cat:'dry';
+ $('punit').value=p.unit||'';$('pdesc').value=p.desc||'';
  pictureData='';$('pfile').value='';
  $('pimgurl').value=/^https?:/.test(p.img||'')?p.img:'';
- showPreview(/^(https?:|\/|data:)/.test(p.img||'')?p.img:'/photos/'+(p.img||p.id)+'.jpg')}
-async function saveProduct(){const id=$('pid').value.trim();
- const existing=(window._products||[]).find(x=>x.id===id);
- const img=pictureData||$('pimgurl').value.trim()||(existing?existing.img:id);
- const b={id,name:$('pname').value,price:+$('pprice').value,
- stock:+$('pstock').value,cat:$('pcat').value,unit:$('punit').value,desc:$('pdesc').value,img};
- const r=await fetch('/api/products',{method:'POST',headers:H(),body:JSON.stringify(b)});const d=await r.json();
- alert(r.ok?'Product save ho gaya':(d.error||'Failed'));loadAll()}
+ showPreview(/^(https?:|\/|data:)/.test(p.img||'')?p.img:'/photos/'+(p.img||p.id)+'.jpg');
+ $('formTitle').textContent='Edit Product: '+p.name;
+ $('saveBtn').textContent='Update Product Save Karo';
+ $('cancelEditBtn').style.display='block';
+ $('productCard').classList.add('editing');
+ formMsg('Edit khul gaya hai: '+p.name+' — jo change karna hai karo, phir neeche wala bara "Update Product Save Karo" button dabao.','info');
+ $('formTitle').scrollIntoView({behavior:'smooth',block:'start'});
+ setTimeout(()=>$('pname').focus({preventScroll:true}),350)}
+function resetForm(){editingId=null;pictureData='';
+ ['pid','pname','pprice','pstock','punit','pdesc','pimgurl'].forEach(id=>$(id).value='');
+ $('pfile').value='';showPreview('');
+ $('formTitle').textContent='Add Product';
+ $('saveBtn').textContent='Save Product';
+ $('cancelEditBtn').style.display='none';
+ $('productCard').classList.remove('editing')}
+async function saveProduct(){
+ const btn=$('saveBtn');
+ const id=$('pid').value.trim(),name=$('pname').value.trim();
+ const price=Number($('pprice').value),stock=Number($('pstock').value);
+ if(!id){formMsg('Pehle product ki id likho (maslan honey).','err');$('pid').focus();return}
+ if(!name){formMsg('Pehle product ka naam likho.','err');$('pname').focus();return}
+ if(!Number.isFinite(price)||price<0){formMsg('Price sahi number mein likho.','err');$('pprice').focus();return}
+ if(!Number.isFinite(stock)||stock<0){formMsg('Stock sahi number mein likho.','err');$('pstock').focus();return}
+ const existing=(window._products||[]).find(x=>x.id===(editingId||id))||{};
+ const img=pictureData||$('pimgurl').value.trim()||existing.img||id;
+ const b={...existing,id,name,price,stock,cat:$('pcat').value,
+  unit:$('punit').value.trim(),desc:$('pdesc').value.trim(),img};
+ btn.disabled=true;const oldText=btn.textContent;btn.textContent='Save ho raha hai...';
+ formMsg('Save ho raha hai, thoda wait karo...','info');
+ try{
+  const r=await fetch('/api/products',{method:editingId?'PUT':'POST',headers:H(),body:JSON.stringify(b)});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok){
+   if(r.status===401){clearSavedLogin();showLogin('Login khatam ho gaya hai. Dobara login karo.');return}
+   formMsg('Save nahi hua: '+(d.error||('server error '+r.status))+' — dobara try karo.','err');
+   return}
+  const wasEdit=!!editingId;
+  resetForm();
+  formMsg(wasEdit?'Product update save ho gaya.':'Naya product save ho gaya.','ok');
+  await loadAll();
+  formMsg(wasEdit?'Product update save ho gaya. Upar list mein check kar lo.':'Naya product save ho gaya. Upar list mein check kar lo.','ok');
+  $('formTitle').scrollIntoView({behavior:'smooth',block:'start'});
+ }catch(e){
+  formMsg('Save nahi hua: internet/server masla hai. Dobara Save dabao.','err');
+ }finally{btn.disabled=false;if(btn.textContent==='Save ho raha hai...')btn.textContent=editingId?'Update Product Save Karo':'Save Product'}}
 async function delP(id){if(!confirm('Delete '+id+'?'))return;
- const r=await fetch('/api/products',{method:'DELETE',headers:H(),body:JSON.stringify({id})});
- const d=await r.json();alert(r.ok?'Delete ho gaya':(d.error||'Failed'));loadAll()}
+ try{
+  const r=await fetch('/api/products',{method:'DELETE',headers:H(),body:JSON.stringify({id})});
+  const d=await r.json().catch(()=>({}));
+  formMsg(r.ok?'Delete ho gaya.':'Delete nahi hua: '+(d.error||'Failed'),r.ok?'ok':'err');
+  if(r.ok)loadAll();
+ }catch(e){formMsg('Delete nahi hua: internet/server masla hai.','err')}}
 </script></body></html>
