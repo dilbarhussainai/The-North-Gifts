@@ -3,7 +3,9 @@
 Complete online store for Gilgit-Baltistan products — dry fruits, mountain honey,
 handicrafts and gemstones. **Delivered worldwide, not only Pakistan.**
 
-- Storefront: 16 products with photos, search, category filter, sort, cart, checkout
+- Storefront: **3D store** (tap a product and it opens inside the 3D room), 16 products
+  with photos, search, category filter, sort, cart, checkout. Products/prices load
+  live from the database (`/api/products`) with the embedded catalogue as fallback
 - Checkout saves every order in a Postgres database + WhatsApp confirmation
 - Admin panel at `/admin.html`: login, dashboard, orders with status
   (new / confirmed / shipped / delivered / cancelled), product add / edit / delete, stock
@@ -41,4 +43,3 @@ Set `DATABASE_URL` to a Postgres connection string to test database saving local
 
 Node.js serverless functions (`api/`), static storefront (`public/`),
 Postgres via `pg`, product seed data in `lib/products.json`.
-

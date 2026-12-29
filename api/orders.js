@@ -6,8 +6,13 @@ module.exports = async (req, res) => {
       const b = await db.body(req);
       const products = await db.listProducts().catch(() => seed);
       const byId = Object.fromEntries(products.map(p => [p.id, p]));
+      // Server-side pack pricing, same formula as the storefront:
+      // packPrice = round(price * packGrams / baseG / 10) * 10
       const items = (b.items||[]).filter(i => byId[i.id] && i.qty > 0)
-        .map(i => ({ id:i.id, name:byId[i.id].name, price:+byId[i.id].price, qty:+i.qty }));
+        .map(i => { const pr = byId[i.id];
+          const pack = i.pack ? +i.pack : null;
+          const price = (pack && pr.baseG) ? Math.round(+pr.price * pack / +pr.baseG / 10) * 10 : +pr.price;
+          return { id:i.id, name:pr.name, pack, price, qty:+i.qty }; });
       if (!items.length) return db.send(res, 400, { error: "Cart is empty" });
       if (!b.customer || !b.customer.name || !b.customer.phone)
         return db.send(res, 400, { error: "Name and phone are required" });

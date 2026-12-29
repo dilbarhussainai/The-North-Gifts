@@ -6,6 +6,7 @@ module.exports = async (req, res) => {
     const b = await db.body(req);
     if (req.method === "POST" || req.method === "PUT") {
       if (!b.id || !b.name) return db.send(res, 400, { error: "id and name required" });
+      if (b.img && String(b.img).length > 2000000) return db.send(res, 413, { error: "Picture too large. Upload a smaller picture." });
       const ok = await db.upsertProduct(b);
       return db.send(res, ok?200:503, ok?{ok:true}:{error:"Database not connected yet. Add Neon Postgres in Vercel."});
     }
